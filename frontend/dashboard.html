@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard</title>
+  <style>
+    body { margin: 0; font-family: Arial, sans-serif; }
+    .navbar {
+      background-color: #2c3e50; padding: 15px 30px;
+      display: flex; justify-content: space-between; align-items: center;
+      color: white;
+    }
+    .navbar .brand { font-size: 20px; font-weight: bold; }
+    .navbar .menu { display: flex; gap: 25px; align-items: center; }
+    .navbar a, .navbar span {
+      color: white; cursor: pointer; text-decoration: none;
+    }
+    .navbar a:hover, .navbar span:hover { text-decoration: underline; }
+    .dropdown { position: relative; }
+    .dropdown-content {
+      display: none; position: absolute; right: 0; top: 30px;
+      background-color: #34495e; min-width: 150px; border-radius: 5px;
+    }
+    .dropdown-content a {
+      color: white; padding: 10px 15px; display: block;
+    }
+    .dropdown-content a:hover { background-color: #3d566e; }
+    .dropdown.show .dropdown-content { display: block; }
+
+    .content {
+      display: flex; justify-content: center; align-items: center;
+      height: calc(100vh - 60px); padding: 20px;
+    }
+    .content img {
+      max-width: 55%; border-radius: 12px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    }
+    .profile-card {
+      background: #fff; padding: 20px; border-radius: 12px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.2); width: 400px;
+    }
+    .profile-card h2 { margin-top: 0; color: #2c3e50; }
+    .profile-card p { margin: 8px 0; color: #555; }
+    .profile-card form { display: flex; flex-direction: column; margin-top: 15px; }
+    .profile-card label { margin-top: 10px; font-size: 14px; font-weight: bold; }
+    .profile-card input {
+      padding: 8px; margin-top: 5px; border: 1px solid #ccc; border-radius: 5px;
+    }
+    .profile-card button {
+      margin-top: 15px; padding: 10px; background: #2c3e50; color: white;
+      border: none; border-radius: 5px; cursor: pointer;
+    }
+    .profile-card button:hover { background: #34495e; }
+    .message { margin-top: 10px; font-size: 14px; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="brand">Employee Management</div>
+    <div class="menu">
+      <a id="nav-home">Home</a>
+      <a id="nav-formbuilder">Form Builder</a>
+      <a id="nav-employee">Employee</a>
+      <div class="dropdown" id="user-dropdown">
+        <span id="profile-name">User ▼</span>
+        <div class="dropdown-content">
+          <a id="nav-profile">Profile</a>
+          <a id="logout-btn">Logout</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <div class="content" id="dashboard-body">
+    <img src="/emp_sys.jpg" width="4000" height="550" alt="Employee Management">
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+  <script>
+    const API_BASE = "http://127.0.0.1:8080/api";
+    let profileClickCount = 0;
+
+    const accessToken = localStorage.getItem("access");
+    if (!accessToken) window.location.href = "index.html";
+
+    const username = localStorage.getItem("username");
+    if (username) document.getElementById("profile-name").innerText = username + " ▼";
+
+    const dropdown = document.getElementById("user-dropdown");
+    document.getElementById("profile-name").onclick = () => {
+      dropdown.classList.toggle("show");
+    };
+    window.onclick = (e) => {
+      if (!e.target.closest("#user-dropdown")) dropdown.classList.remove("show");
+    };
+
+    document.getElementById("logout-btn").onclick = () => {
+      localStorage.clear();
+      window.location.href = "index.html";
+    };
+
+    function showDashboardImage() {
+      document.getElementById("dashboard-body").innerHTML =
+        '<img src="/emp_sys.jpg" alt="Employee Management" width="4000" height="550">';
+    }
+
+    function showProfile(user) {
+      document.getElementById("dashboard-body").innerHTML = `
+        <div class="profile-card">
+          <h2>${user.username}</h2>
+          <p><strong>Email:</strong> ${user.email}</p>
+          <p><strong>First Name:</strong> ${user.first_name || "-"}</p>
+          <p><strong>Last Name:</strong> ${user.last_name || "-"}</p>
+          <hr style="margin:20px 0;">
+          <h3>Change Password</h3>
+          <form id="changePasswordForm">
+            <label for="oldPassword">Old Password</label>
+            <input type="password" id="oldPassword" required>
+            <label for="newPassword">New Password</label>
+            <input type="password" id="newPassword" required>
+            <button type="submit">Update Password</button>
+          </form>
+          <div id="message" class="message"></div>
+        </div>
+      `;
+
+      document.getElementById("changePasswordForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const oldPassword = document.getElementById("oldPassword").value;
+        const newPassword = document.getElementById("newPassword").value;
+        const msgEl = document.getElementById("message");
+
+        try {
+          const res = await axios.post(`${API_BASE}/auth/change-password/`, {
+            old_password: oldPassword, new_password: newPassword
+          }, { headers: { Authorization: `Bearer ${accessToken}` } });
+
+          msgEl.textContent = "✅ Password changed successfully!";
+          msgEl.style.color = "green";
+          e.target.reset();
+        } catch (err) {
+          msgEl.textContent = err.response?.data?.detail || "❌ Failed to change password.";
+          msgEl.style.color = "red";
+        }
+      });
+    }
+
+    document.getElementById("nav-home").onclick = () => {
+      profileClickCount = 0;
+      showDashboardImage();
+    };
+    document.getElementById("nav-formbuilder").onclick = () => {
+      profileClickCount = 0;
+      window.location.href = "form_builder.html";
+    };
+    document.getElementById("nav-employee").onclick = () => {
+      profileClickCount = 0;
+      window.location.href = "employees.html";
+    };
+
+    document.getElementById("nav-profile").onclick = async () => {
+      profileClickCount++;
+
+      if (profileClickCount === 1) {
+        showDashboardImage();
+        return;
+      }
+
+      try {
+        const res = await axios.get(`${API_BASE}/auth/profile/`, {
+          headers: { Authorization: `Bearer ${accessToken}` }
+        });
+        showProfile(res.data);
+      } catch (err) {
+        alert("Failed to load profile, please login again.");
+        window.location.href = "index.html";
+      }
+    };
+  </script>
+</body>
+</html>

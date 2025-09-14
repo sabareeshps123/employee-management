@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Management System</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div id="app">
+        <h1>Employee Management System</h1>
+
+        <!-- Login Section -->
+        <div id="login-section">
+            <h2>Login</h2>
+            <form id="login-form">
+                <input type="text" id="login-username" placeholder="Username" required><br>
+                <input type="password" id="login-password" placeholder="Password" required><br>
+                <button type="submit">Login</button>
+            </form>
+            <div id="login-error" class="error"></div>
+            <div class="link" id="show-register">Don't have an account? Register</div>
+        </div>
+
+        <!-- Register Section (Hidden initially) -->
+        <div id="register-section" style="display:none;">
+            <h2>Register</h2>
+            <form id="register-form">
+                <input type="text" id="register-username" placeholder="Username" required><br>
+                <input type="email" id="register-email" placeholder="Email" required><br>
+                <input type="text" id="register-firstname" placeholder="First Name" required><br>
+                <input type="text" id="register-lastname" placeholder="Last Name" required><br>
+                <input type="password" id="register-password" placeholder="Password" required><br>
+                <input type="password" id="register-password2" placeholder="Confirm Password" required><br>
+                <button type="submit">Register</button>
+            </form>
+            <div id="register-error" class="error"></div>
+            <div class="link" id="show-login">Already have an account? Login</div>
+        </div>
+
+        <!-- Profile Section -->
+        <div id="profile-section" style="display:none;">
+            <h2>Profile</h2>
+            <div id="profile-info"></div>
+            <button id="logout-btn">Logout</button>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <script src="auth.js"></script>
+</body>
+</html>
